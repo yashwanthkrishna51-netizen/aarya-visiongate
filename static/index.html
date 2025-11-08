@@ -40,6 +40,39 @@
   100% { transform: rotate(360deg); }
 }
 
+#admin-section {
+  margin-top: 40px;
+  padding: 20px;
+  background: #0f172a;
+  border-radius: 12px;
+}
+
+#admin-section input, #admin-section select {
+  margin: 5px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid #1e293b;
+  background: #1e293b;
+  color: white;
+}
+
+#admin-section button {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background-color: #06b6d4;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.log-box {
+  background: #1e293b;
+  color: #a5f3fc;
+  padding: 10px;
+  border-radius: 8px;
+  height: 120px;
+  overflow-y: auto;
+}
 
   body {
     font-family: 'Segoe UI', Roboto, sans-serif;
@@ -183,6 +216,36 @@
     </div>
   </div>
 
+  <!-- ====================== SUPER ADMIN SECTION ====================== -->
+<div class="section" id="admin-section">
+  <h2>Super Admin Panel</h2>
+  
+  <div id="login-box">
+    <p>Login as Super Admin to manage users and view activity logs.</p>
+    <input type="text" id="adminUser" placeholder="Username">
+    <input type="password" id="adminPass" placeholder="Password">
+    <button onclick="adminLogin()">Login</button>
+  </div>
+  
+  <div id="admin-panel" style="display:none;">
+    <h3>Welcome, Super Admin</h3>
+    
+    <h4>Activity Logs</h4>
+    <pre id="activityLog" class="log-box">Loading...</pre>
+    
+    <h4>Create New User</h4>
+    <input type="text" id="newUser" placeholder="Username">
+    <input type="password" id="newPass" placeholder="Password">
+    <select id="newRole">
+      <option value="viewer">Viewer</option>
+      <option value="operator">Operator</option>
+      <option value="admin">Admin</option>
+    </select>
+    <button onclick="createUser()">Create User</button>
+  </div>
+</div>
+
+
   <footer>
     © 2025 Aarya Technologies | VisionGate VMS Demo
   </footer>
@@ -204,6 +267,38 @@ async function discover(){
     alert('Discovery failed: ' + e);
   } finally {
     hideLoading();
+  }
+}
+
+async function adminLogin(){
+  const u = document.getElementById('adminUser').value;
+  const p = document.getElementById('adminPass').value;
+
+  const res = await fetch(`/api/admin_login?u=${u}&p=${p}`);
+  const j = await res.json();
+
+  if(j.ok){
+    document.getElementById('login-box').style.display = 'none';
+    document.getElementById('admin-panel').style.display = 'block';
+    document.getElementById('activityLog').innerText = j.logs.join('\n');
+    alert('Super Admin login successful');
+  } else {
+    alert('Invalid credentials');
+  }
+}
+
+async function createUser(){
+  const u = document.getElementById('newUser').value;
+  const p = document.getElementById('newPass').value;
+  const r = document.getElementById('newRole').value;
+
+  const res = await fetch(`/api/create_user?u=${u}&p=${p}&r=${r}`, {method:'POST'});
+  const j = await res.json();
+
+  if(j.ok){
+    alert('User created successfully');
+  } else {
+    alert('Failed to create user');
   }
 }
 

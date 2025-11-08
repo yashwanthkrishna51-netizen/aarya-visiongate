@@ -176,3 +176,41 @@ def api_add_rtsp(cid: int, rtsp: str):
     CAMERAS[cid] = {"ip": "", "user": "", "pass": "", "rtsp": rtsp}
     return {"ok": True, "rtsp": rtsp}
 
+import json, os
+from fastapi import Query
+
+USERS_FILE = "users.txt"
+LOG_FILE = "activity_logs.txt"
+
+# create the files if they don't exist
+if not os.path.exists(USERS_FILE):
+    with open(USERS_FILE, "w") as f:
+        f.write("admin,admin123,superadmin\n")  # default credentials
+
+if not os.path.exists(LOG_FILE):
+    with open(LOG_FILE, "w") as f:
+        f.write("System initialized.\n")
+
+@app.get("/api/admin_login")
+def admin_login(u: str = Query(...), p: str = Query(...)):
+    """Validate admin credentials stored in users.txt"""
+    with open(USERS_FILE) as f:
+        for line in f:
+            user, pwd, role = line.strip().split(",")
+            if u == user and p == pwd and role == "superadmin":
+                with open(LOG_FILE) as lf:
+                    logs = [line.strip() for line in lf.readlines()]
+                return {"ok": True, "logs": logs}
+    return {"ok": False}
+
+@app.post("/api/create_user")
+def create_user(u: str = Query(...), p: str = Query(...), r: str = Query(...)):
+    """Create a new user entry in users.txt"""
+    with open(USERS_FILE, "a") as f:
+        f.write(f"{u},{p},{r}\n")
+
+    with open(LOG_FILE, "a") as lf:
+        lf.write(f"User '{u}' created with role '{r}'.\n")
+
+    return {"ok": True}
+
