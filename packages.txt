@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+onvif-zeep
+opencv-python-headless
+ffmpeg-python
+wsdiscovery

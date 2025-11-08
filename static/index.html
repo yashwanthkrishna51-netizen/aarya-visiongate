@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aarya VisionGate</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #06b6d4;
+    --accent-light: #22d3ee;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+  }
+  /* Loader overlay */
+#loader {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.8);
+  z-index: 9999;
+  justify-content: center;
+  align-items: center;
+}
+
+.spinner {
+  border: 6px solid rgba(255,255,255,0.2);
+  border-top: 6px solid #06b6d4;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+
+  body {
+    font-family: 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+  }
+
+  header {
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    color: white;
+    padding: 16px 30px;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+
+  .container {
+    padding: 24px;
+    max-width: 1200px;
+    margin: auto;
+  }
+
+  .section {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+
+  h2 {
+    margin-top: 0;
+    color: var(--accent-light);
+    font-weight: 500;
+  }
+
+  input, button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    margin: 6px 4px;
+    font-size: 14px;
+  }
+
+  input {
+    background: #334155;
+    color: var(--text);
+    outline: none;
+  }
+
+  button {
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  button:hover {
+    background: var(--accent-light);
+  }
+
+  .cam {
+    border: 1px solid #334155;
+    border-radius: 10px;
+    background: #1e293b;
+    padding: 15px;
+    margin: 20px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+
+  .cam h4 {
+    margin: 0 0 10px;
+    color: var(--accent-light);
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .controls button {
+    margin: 5px;
+    min-width: 70px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 12px;
+    font-size: 0.9em;
+    color: var(--text-muted);
+    border-top: 1px solid #1e293b;
+  }
+
+  .logo {
+    float: right;
+    font-size: 1rem;
+    font-weight: 400;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .discover {
+    background: #10b981;
+  }
+
+  .record {
+    background: #ef4444;
+  }
+
+  .record:hover {
+    background: #f87171;
+  }
+
+</style>
+</head>
+<body>
+  <header>
+    Aarya VisionGate
+    <span class="logo">Smart Surveillance Platform</span>
+  </header>
+
+  <div class="container">
+
+    <div class="section">
+      <h2>Camera Setup</h2>
+      <button class="discover" onclick="discover()">🔍 Discover Cameras</button><br><br>
+      <input id="cid" placeholder="Camera ID (1)" size="6">
+      <input id="ip" placeholder="IP (192.168.1.64)">
+      <input id="user" placeholder="Username">
+      <input id="pw" placeholder="Password" type="password">
+      <button onclick="addCam()">➕ Add Camera</button>
+    </div>
+
+    <div class="section">
+      <h2>Live Cameras</h2>
+      <div id="cams"></div>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 Aarya Technologies | VisionGate VMS Demo
+  </footer>
+
+<script>
+  function showLoading() {
+  document.getElementById('loader').style.display = 'flex';
+}
+function hideLoading() {
+  document.getElementById('loader').style.display = 'none';
+}
+async function discover(){
+  showLoading();
+  try {
+    const res = await fetch('/api/discover');
+    const j = await res.json();
+    alert('Discovered Cameras:\n' + j.join('\n'));
+  } catch (e) {
+    alert('Discovery failed: ' + e);
+  } finally {
+    hideLoading();
+  }
+}
+
+async function addCam(){
+  showLoading();
+  try {
+    const id = document.getElementById('cid').value || 1;
+    const ip = document.getElementById('ip').value;
+    const u = document.getElementById('user').value;
+    const p = document.getElementById('pw').value;
+
+    const res = await fetch(`/api/add/${id}?ip=${ip}&user=${u}&pw=${p}`,{method:'POST'});
+    const j = await res.json();
+
+    if(!j.ok){ alert('Add failed'); return; }
+
+    const div = document.createElement('div');
+    div.className = 'cam';
+    div.innerHTML = `
+      <h4>Camera ${id}</h4>
+      <img src="/stream/${id}" width="420"><br><br>
+      <button class="record" onclick="record(${id})">● Record 10s</button>
+      <div class="controls">
+        <button onclick="ptz(${id},'up')">⬆ Up</button>
+        <button onclick="ptz(${id},'down')">⬇ Down</button>
+        <button onclick="ptz(${id},'left')">⬅ Left</button>
+        <button onclick="ptz(${id},'right')">➡ Right</button>
+        <button onclick="ptz(${id},'zoomin')">🔍 Zoom +</button>
+        <button onclick="ptz(${id},'zoomout')">🔎 Zoom -</button>
+      </div>`;
+    document.getElementById('cams').appendChild(div);
+  } catch (e) {
+    alert('Error adding camera: ' + e);
+  } finally {
+    hideLoading();
+  }
+}
+
+
+async function record(id){
+  const res = await fetch(`/record/${id}`,{method:'POST'});
+  const j = await res.json();
+  alert('Recording saved as:\n' + j.file);
+}
+
+async function ptz(id, dir){
+  const res = await fetch(`/api/ptz/${id}?direction=${dir}`,{method:'POST'});
+  if(!res.ok){alert('PTZ command failed');}
+}
+</script>
+<!-- Loader overlay -->
+<div id="loader">
+  <div class="spinner"></div>
+</div>
+</body>
+</html>
